@@ -1,0 +1,6 @@
+flask==3.0.2
+databricks-sql-connector
+databricks-sdk
+python-dotenv
+Flask-Caching
+backoff

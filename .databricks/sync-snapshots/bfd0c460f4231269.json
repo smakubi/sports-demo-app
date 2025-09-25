@@ -1,0 +1,44 @@
+{
+  "version": "v1",
+  "host": "https://e2-demo-field-eng.cloud.databricks.com",
+  "remote_path": "/Workspace/Users/samwel.emmanuel@databricks.com/prod/files/apps/parks-app",
+  "last_modified_times": {
+    ".gitignore": "2025-09-25T01:53:36.85835796-04:00",
+    "app.py": "2025-09-25T01:53:37.428063952-04:00",
+    "app.yaml": "2025-09-25T01:53:37.770763333-04:00",
+    "cache.py": "2025-09-25T01:53:38.112746643-04:00",
+    "databricks_connection.py": "2025-09-25T01:53:38.689528448-04:00",
+    "genie_service.py": "2025-09-25T01:53:39.034970581-04:00",
+    "requirements.txt": "2025-09-25T01:53:39.364711611-04:00",
+    "routes.py": "2025-09-25T01:53:39.717678468-04:00",
+    "static/favicon.svg": "2025-09-25T01:53:40.240158689-04:00",
+    "static/styles.css": "2025-09-25T01:53:40.710896289-04:00",
+    "templates/index.html": "2025-09-25T01:53:41.554469165-04:00"
+  },
+  "local_to_remote_names": {
+    ".gitignore": ".gitignore",
+    "app.py": "app.py",
+    "app.yaml": "app.yaml",
+    "cache.py": "cache.py",
+    "databricks_connection.py": "databricks_connection.py",
+    "genie_service.py": "genie_service.py",
+    "requirements.txt": "requirements.txt",
+    "routes.py": "routes.py",
+    "static/favicon.svg": "static/favicon.svg",
+    "static/styles.css": "static/styles.css",
+    "templates/index.html": "templates/index.html"
+  },
+  "remote_to_local_names": {
+    ".gitignore": ".gitignore",
+    "app.py": "app.py",
+    "app.yaml": "app.yaml",
+    "cache.py": "cache.py",
+    "databricks_connection.py": "databricks_connection.py",
+    "genie_service.py": "genie_service.py",
+    "requirements.txt": "requirements.txt",
+    "routes.py": "routes.py",
+    "static/favicon.svg": "static/favicon.svg",
+    "static/styles.css": "static/styles.css",
+    "templates/index.html": "templates/index.html"
+  }
+}

@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="initial-scale=1.0" />
+        <meta charset="utf-8" />
+        <title>Disney Parks</title>
+        <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    </head>
+    <body>
+        <div id="loading-container">
+            <div class="spinner"></div>
+            <div class="loading-text">Loading data...</div>
+        </div>
+
+        <div class="main-content">
+            <div class="left-column">
+                <div class="tabs-container">
+                    <button class="tab-button active" onclick="switchTab('visitors')">👥 Visitors</button>
+                    <button class="tab-button" onclick="switchTab('revenue')">💰 Revenue</button>
+                    <button class="tab-button" onclick="switchTab('staffing')">👷 Staffing</button>
+                    <button class="tab-button" onclick="switchTab('chat')">💬 Chat</button>
+                </div>
+                <div class="left-panel">
+                    <!-- Visitors Tab -->
+                    <div id="visitors-tab" class="tab-content active">
+                        <div class="stats-section">
+                            <div class="stats-row">
+                                <div class="stat-card">
+                                    <div class="stat-value" id="totalVisitorsCount">0</div>
+                                    <div class="stat-label">👥 Total Visitors</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="onRidesCount">0</div>
+                                    <div class="stat-label">🎢 On Rides</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="waitingCount">0</div>
+                                    <div class="stat-label">⏳ Waiting in Line</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="inTransitCount">0</div>
+                                    <div class="stat-label">🚶 In Transit</div>
+                                </div>
+                            </div>
+                            <div class="stats-row">
+                                <div class="stat-card">
+                                    <div class="stat-value" id="adultCount">0</div>
+                                    <div class="stat-label">👥 Adults (18+)</div>
+                                    <div class="age-ratio"><span class="value" id="adultRatio">0%</span> of visitors</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="activeVisitorsCount">0</div>
+                                    <div class="stat-label">🏃 Active Visitors</div>
+                                    <div class="age-ratio"><span class="value" id="activeRatio">0%</span> of total</div>
+                                </div>
+                            </div>
+                            <div class="attraction-stats">
+                                <div class="stat-card attraction-card">
+                                    <div class="stat-label">🎯 Most People Riding</div>
+                                    <div class="attraction-name" id="topRidingAttraction">-</div>
+                                    <div class="attraction-count" id="topRidingCount">0 people</div>
+                                </div>
+                                <div class="stat-card attraction-card">
+                                    <div class="stat-label">🔥 Most People Waiting</div>
+                                    <div class="attraction-name" id="topWaitingAttraction">-</div>
+                                    <div class="attraction-count" id="topWaitingCount">0 people</div>
+                                </div>
+                            </div>
+
+                            <div class="weather-stats">
+                                <div class="stat-card weather-card">
+                                    <div class="stat-label">🌤️ Weather</div>
+                                    <div class="weather-info">
+                                        <div class="weather-row">
+                                            <span class="weather-label">🌡️ Temperature:</span>
+                                            <span class="weather-value" id="temperature">-</span>
+                                        </div>
+                                        <div class="weather-row">
+                                            <span class="weather-label">🌡️ Feels Like:</span>
+                                            <span class="weather-value" id="temperatureRealfeel">-</span>
+                                        </div>
+                                        <div class="weather-row">
+                                            <span class="weather-label">💧 Humidity:</span>
+                                            <span class="weather-value" id="humidity">-</span>
+                                        </div>
+                                        <div class="weather-row">
+                                            <span class="weather-label">🌧️ Precipitation:</span>
+                                            <span class="weather-value" id="precipitationProbability">-</span>
+                                        </div>
+                                        <div class="weather-row">
+                                            <span class="weather-label">💨 Wind Speed:</span>
+                                            <span class="weather-value" id="windSpeed">-</span>
+                                        </div>
+                                        <div class="weather-row">
+                                            <span class="weather-label">☀️ UV Index:</span>
+                                            <span class="weather-value" id="uvIndex">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Weather Impact Section -->
+                            <div class="weather-impact-row">
+                                <div class="stat-card weather-impact-card">
+                                    <div class="stat-label">🌧️ Weather Impact</div>
+                                    <div class="impact-value" id="reroutedCount">0</div>
+                                    <div class="impact-label">Visitors Rerouted</div>
+
+                                    <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #ffe0e0">
+                                        <div style="font-size: 0.7rem; color: #64748b">Avg Weather Sensitivity:</div>
+                                        <div
+                                            style="font-size: 0.8rem; color: #2c3e50; font-weight: 600"
+                                            id="avgWeatherSensitivity"
+                                        >
+                                            -
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Tab -->
+                    <div id="revenue-tab" class="tab-content">
+                        <div class="stats-section">
+                            <div class="stats-row">
+                                <div class="stat-card">
+                                    <div class="stat-value" id="ticketRevenue">$0</div>
+                                    <div class="stat-label">🎫 Ticket Revenue</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="restaurantRevenue">$0</div>
+                                    <div class="stat-label">🍔 Restaurant Revenue</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="weatherRevenue">$0</div>
+                                    <div class="stat-label">🌧️ Weather-Driven Revenue</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="parkVisitors">0</div>
+                                    <div class="stat-label">👥 Park Visitors</div>
+                                </div>
+                            </div>
+                            <div class="stats-row">
+                                <div class="stat-card">
+                                    <div class="stat-value" id="restaurantVisitors">0</div>
+                                    <div class="stat-label">🍽️ Restaurant Diners</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="weatherReroutedVisitors">0</div>
+                                    <div class="stat-label">🔄 Weather Rerouted</div>
+                                </div>
+                            </div>
+
+                            <div class="weather-impact-row">
+                                <div class="stat-card" style="background: #f0fff4; border: 1px solid #d0f0d8">
+                                    <div class="stat-label" style="color: #2d7a3e">💰 Revenue Impact Analysis</div>
+                                    <div style="margin-top: 0.5rem">
+                                        <div
+                                            style="
+                                                display: flex;
+                                                justify-content: space-between;
+                                                align-items: center;
+                                                margin-bottom: 0.5rem;
+                                            "
+                                        >
+                                            <span style="font-size: 0.7rem; color: #64748b">Weather Impact:</span>
+                                            <span
+                                                style="font-size: 0.9rem; color: #2d7a3e; font-weight: 600"
+                                                id="weatherRevenuePercentage"
+                                                >0%</span
+                                            >
+                                        </div>
+                                        <div
+                                            style="
+                                                display: flex;
+                                                justify-content: space-between;
+                                                align-items: center;
+                                                margin-bottom: 0.5rem;
+                                            "
+                                        >
+                                            <div style="font-size: 0.7rem; color: #64748b; margin-bottom: 0.5rem">
+                                                Avg Spend per Diner:
+                                            </div>
+                                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem">
+                                                <input
+                                                    type="range"
+                                                    id="avgSpendSlider"
+                                                    min="10"
+                                                    max="100"
+                                                    value="43.57"
+                                                    step="0.01"
+                                                    class="avg-spend-slider"
+                                                    onchange="updateAvgSpend()"
+                                                />
+                                                <span
+                                                    id="avgSpendValue"
+                                                    style="font-size: 0.8rem; color: #2c3e50; font-weight: 600; min-width: 60px"
+                                                    >$43.57</span
+                                                >
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center">
+                                            <span style="font-size: 0.7rem; color: #64748b">Total Restaurant Visits:</span>
+                                            <span
+                                                style="font-size: 0.8rem; color: #2c3e50; font-weight: 600"
+                                                id="totalRestaurantVisits"
+                                                >0</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="padding: 10px; text-align: center; color: #64748b; font-size: 0.7rem">
+                                <p>Revenue calculated from 12:01 AM to current selected time</p>
+                                <p style="margin-top: 0.25rem; font-style: italic">
+                                    Based on <span id="ticketPrice">$150.00</span> average ticket price and $43.57 average spend
+                                    per restaurant visitor
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Staffing Tab -->
+                    <div id="staffing-tab" class="tab-content">
+                        <div class="stats-section">
+                            <!-- Staff Planning Section -->
+                            <div
+                                class="staff-planning-section"
+                                style="
+                                    margin-top: 1rem;
+                                    padding: 1rem;
+                                    background: #fff8f0;
+                                    border-radius: 8px;
+                                    border: 1px solid #ffedd5;
+                                "
+                            >
+                                <div
+                                    class="stat-label"
+                                    style="color: #92400e; font-weight: 600; margin-bottom: 0.75rem; font-size: 0.9rem"
+                                >
+                                    👷 Staff Planning & Quadrant Analysis
+                                </div>
+
+                                <!-- Staffing Controls -->
+                                <div
+                                    style="
+                                        margin-bottom: 1rem;
+                                        padding: 1rem;
+                                        background: #f9fafb;
+                                        border-radius: 6px;
+                                        border: 1px solid #e5e7eb;
+                                    "
+                                >
+                                    <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 0.75rem; font-weight: 600">
+                                        Staffing Configuration
+                                    </div>
+
+                                    <!-- Auto-Optimize Checkbox -->
+                                    <div style="margin-bottom: 1rem">
+                                        <label
+                                            style="
+                                                display: flex;
+                                                align-items: center;
+                                                gap: 0.5rem;
+                                                font-size: 0.7rem;
+                                                color: #374151;
+                                            "
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                id="optimizeStaffingCheckbox"
+                                                onchange="toggleStaffingMode()"
+                                                style="margin: 0"
+                                            />
+                                            Auto-optimize sanitation staff allocation
+                                        </label>
+                                        <div style="font-size: 0.6rem; color: #6b7280; margin-top: 0.25rem">
+                                            Manual mode: adjust sliders • Optimized mode: automatic calculation
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        style="
+                                            display: grid;
+                                            grid-template-columns: repeat(2, 1fr);
+                                            gap: 1rem;
+                                            margin-bottom: 1rem;
+                                        "
+                                    >
+                                        <div>
+                                            <label
+                                                style="font-size: 0.7rem; color: #374151; display: block; margin-bottom: 0.25rem"
+                                            >
+                                                Staff per Ride:
+                                                <span id="rideStaffValue" style="font-weight: 600; color: #1f2937">3</span>
+                                            </label>
+                                            <input
+                                                type="range"
+                                                id="rideStaffSlider"
+                                                min="1"
+                                                max="10"
+                                                value="3"
+                                                step="1"
+                                                class="staff-slider"
+                                                onchange="updateRideStaff()"
+                                                style="width: 100%"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                style="font-size: 0.7rem; color: #374151; display: block; margin-bottom: 0.25rem"
+                                            >
+                                                Staff per Restaurant:
+                                                <span id="restaurantStaffValue" style="font-weight: 600; color: #1f2937">12</span>
+                                            </label>
+                                            <input
+                                                type="range"
+                                                id="restaurantStaffSlider"
+                                                min="5"
+                                                max="25"
+                                                value="12"
+                                                step="1"
+                                                class="staff-slider"
+                                                onchange="updateRestaurantStaff()"
+                                                style="width: 100%"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem">
+                                    <div class="quadrant-card" style="background: #fef3c7; padding: 0.75rem; border-radius: 6px">
+                                        <div
+                                            style="
+                                                font-size: 0.7rem;
+                                                color: #92400e;
+                                                font-weight: 600;
+                                                margin-bottom: 0.75rem;
+                                                text-align: center;
+                                            "
+                                        >
+                                            NW Quadrant
+                                        </div>
+                                        <div
+                                            style="
+                                                display: flex;
+                                                justify-content: space-between;
+                                                align-items: center;
+                                                margin-bottom: 0.5rem;
+                                            "
+                                        >
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 0.9rem; color: #1f2937; font-weight: 600"
+                                                    id="quadrant-nw-visitors"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">visitors</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1rem; color: #92400e; font-weight: 800"
+                                                    id="quadrant-nw-staff-count"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">staffers</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1.1rem; color: #1f2937; font-weight: 700"
+                                                    id="quadrant-nw-ratio"
+                                                >
+                                                    0:0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">ratio</div>
+                                            </div>
+                                        </div>
+
+                                        <input
+                                            type="range"
+                                            id="quadrant-nw-staff-slider"
+                                            min="0"
+                                            max="20"
+                                            value="5"
+                                            step="1"
+                                            class="quadrant-staff-slider"
+                                            onchange="updateQuadrantStaff('nw')"
+                                            style="width: 100%; height: 4px"
+                                        />
+                                    </div>
+                                    <div class="quadrant-card" style="background: #fef3c7; padding: 0.75rem; border-radius: 6px">
+                                        <div
+                                            style="
+                                                font-size: 0.7rem;
+                                                color: #92400e;
+                                                font-weight: 600;
+                                                margin-bottom: 0.75rem;
+                                                text-align: center;
+                                            "
+                                        >
+                                            NE Quadrant
+                                        </div>
+                                        <div
+                                            style="
+                                                display: flex;
+                                                justify-content: space-between;
+                                                align-items: center;
+                                                margin-bottom: 0.5rem;
+                                            "
+                                        >
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 0.9rem; color: #1f2937; font-weight: 600"
+                                                    id="quadrant-ne-visitors"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">visitors</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1rem; color: #92400e; font-weight: 800"
+                                                    id="quadrant-ne-staff-count"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">staffers</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1.1rem; color: #1f2937; font-weight: 700"
+                                                    id="quadrant-ne-ratio"
+                                                >
+                                                    0:0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">ratio</div>
+                                            </div>
+                                        </div>
+
+                                        <input
+                                            type="range"
+                                            id="quadrant-ne-staff-slider"
+                                            min="0"
+                                            max="20"
+                                            value="5"
+                                            step="1"
+                                            class="quadrant-staff-slider"
+                                            onchange="updateQuadrantStaff('ne')"
+                                            style="width: 100%; height: 4px"
+                                        />
+                                    </div>
+                                    <div class="quadrant-card" style="background: #fef3c7; padding: 0.75rem; border-radius: 6px">
+                                        <div
+                                            style="
+                                                font-size: 0.7rem;
+                                                color: #92400e;
+                                                font-weight: 600;
+                                                margin-bottom: 0.75rem;
+                                                text-align: center;
+                                            "
+                                        >
+                                            SW Quadrant
+                                        </div>
+                                        <div
+                                            style="
+                                                display: flex;
+                                                justify-content: space-between;
+                                                align-items: center;
+                                                margin-bottom: 0.5rem;
+                                            "
+                                        >
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 0.9rem; color: #1f2937; font-weight: 600"
+                                                    id="quadrant-sw-visitors"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">visitors</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1rem; color: #92400e; font-weight: 800"
+                                                    id="quadrant-sw-staff-count"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">staffers</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1.1rem; color: #1f2937; font-weight: 700"
+                                                    id="quadrant-sw-ratio"
+                                                >
+                                                    0:0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">ratio</div>
+                                            </div>
+                                        </div>
+
+                                        <input
+                                            type="range"
+                                            id="quadrant-sw-staff-slider"
+                                            min="0"
+                                            max="20"
+                                            value="5"
+                                            step="1"
+                                            class="quadrant-staff-slider"
+                                            onchange="updateQuadrantStaff('sw')"
+                                            style="width: 100%; height: 4px"
+                                        />
+                                    </div>
+                                    <div class="quadrant-card" style="background: #fef3c7; padding: 0.75rem; border-radius: 6px">
+                                        <div
+                                            style="
+                                                font-size: 0.7rem;
+                                                color: #92400e;
+                                                font-weight: 600;
+                                                margin-bottom: 0.75rem;
+                                                text-align: center;
+                                            "
+                                        >
+                                            SE Quadrant
+                                        </div>
+                                        <div
+                                            style="
+                                                display: flex;
+                                                justify-content: space-between;
+                                                align-items: center;
+                                                margin-bottom: 0.5rem;
+                                            "
+                                        >
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 0.9rem; color: #1f2937; font-weight: 600"
+                                                    id="quadrant-se-visitors"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">visitors</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1rem; color: #92400e; font-weight: 800"
+                                                    id="quadrant-se-staff-count"
+                                                >
+                                                    0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">staffers</div>
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: center; flex: 1">
+                                                <div
+                                                    style="font-size: 1.1rem; color: #1f2937; font-weight: 700"
+                                                    id="quadrant-se-ratio"
+                                                >
+                                                    0:0
+                                                </div>
+                                                <div style="font-size: 0.6rem; color: #6b7280">ratio</div>
+                                            </div>
+                                        </div>
+
+                                        <input
+                                            type="range"
+                                            id="quadrant-se-staff-slider"
+                                            min="0"
+                                            max="20"
+                                            value="5"
+                                            step="1"
+                                            class="quadrant-staff-slider"
+                                            onchange="updateQuadrantStaff('se')"
+                                            style="width: 100%; height: 4px"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div
+                                    style="
+                                        display: flex;
+                                        justify-content: space-between;
+                                        align-items: center;
+                                        padding-top: 0.5rem;
+                                        border-top: 1px solid #ffedd5;
+                                    "
+                                >
+                                    <div style="font-size: 0.7rem; color: #92400e">Hourly Staffing Costs:</div>
+                                    <div style="font-size: 0.9rem; color: #1f2937; font-weight: 600" id="total-staffing-costs">
+                                        $0
+                                    </div>
+                                </div>
+                                <div
+                                    style="
+                                        display: flex;
+                                        justify-content: space-between;
+                                        align-items: center;
+                                        padding-top: 0.25rem;
+                                    "
+                                >
+                                    <div style="font-size: 0.7rem; color: #92400e">Daily Staffing Costs:</div>
+                                    <div style="font-size: 0.9rem; color: #1f2937; font-weight: 600" id="daily-staffing-costs">
+                                        $0
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="padding: 10px; text-align: center; color: #64748b; font-size: 0.7rem">
+                                <p>Staff planning based on real-time visitor density analysis</p>
+                                <p style="margin-top: 0.25rem; font-style: italic">
+                                    Auto-optimize mode calculates minimum staffing to prevent trash alerts
+                                </p>
+                                <p style="margin-top: 0.25rem; font-style: italic">
+                                    Manual mode allows custom staffing adjustments per quadrant
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Tab -->
+                    <div id="chat-tab" class="tab-content">
+                        <div class="chat-container" style="flex: 1; display: flex; flex-direction: column">
+                            <div class="chat-messages" id="chatMessages">
+                                <!-- Messages will be added here dynamically -->
+                            </div>
+                            <div class="chat-buttons">
+                                <button
+                                    class="chat-button"
+                                    onclick="askQuestion('Show me the attractions with the lowest wait times')"
+                                >
+                                    Show me the attractions with the lowest wait times
+                                </button>
+                                <button
+                                    class="chat-button"
+                                    onclick="askQuestion('What are the most popular attractions right now?')"
+                                >
+                                    What are the most popular attractions right now?
+                                </button>
+                                <button
+                                    class="chat-button"
+                                    onclick="askQuestion('Which attractions have the longest lines currently?')"
+                                >
+                                    Which attractions have the longest lines currently?
+                                </button>
+                                <button
+                                    class="chat-button"
+                                    onclick="askQuestion('How will the weather affect the park attendance today?')"
+                                >
+                                    How will the weather affect the park attendance today?
+                                </button>
+                            </div>
+                            <div class="chat-input-container">
+                                <input
+                                    type="text"
+                                    class="chat-input"
+                                    id="chatInput"
+                                    placeholder="Ask a question..."
+                                    onkeypress="handleChatKeyPress(event)"
+                                />
+                                <button class="chat-send-button" onclick="sendChatMessage()" id="sendButton">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div class="map-controls">
+                    <div class="controls-row">
+                        <select id="parkSelect" onchange="updatePark()">
+                            <!-- Will be populated dynamically -->
+                        </select>
+                        <input type="date" id="datePicker" onchange="debouncedUpdateData()" />
+                        <div class="time-control">
+                            <span class="time-display" id="timeDisplay">8:00 AM</span>
+                            <input
+                                type="range"
+                                min="480"
+                                max="1440"
+                                value="480"
+                                step="5"
+                                class="time-slider"
+                                id="timeSlider"
+                                onchange="updateTime()"
+                            />
+                            <button id="playButton" class="play-button" onclick="togglePlay()">
+                                <span class="play-icon">▶</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="map"></div>
+            </div>
+        </div>
+
+        <script>
+            let map;
+            let heatmap;
+            let parkBoundary;
+            let quadrantLines = [];
+            let trashMarkers = [];
+            let data = [];
+            let lastStaffingData = null; // Store last calculated staffing data
+            let hourlyStaffTotal = null; // Store the total staff needed for current hour
+            let lastOptimizationHour = null; // Track which hour we last optimized for
+            let isPlaying = false;
+            let playInterval;
+            let currentPark = null;
+            let prefetchQueue = new Set();
+            let prefetchInProgress = false;
+            let lastHeatmapUpdate = 0;
+            const HEATMAP_UPDATE_INTERVAL = 200; // Minimum ms between heatmap updates
+            const DEBOUNCE_DELAY = 100; // 100ms debounce delay for manual slider movement
+
+            // Staffing configuration
+            let rideStaffPerRide = 3;
+            let restaurantStaffPerRestaurant = 12;
+            let sanitationStaffPerQuadrant = 5;
+
+            // Quadrant-specific staff counts
+            let quadrantStaff = {
+                nw: 5,
+                ne: 5,
+                sw: 5,
+                se: 5,
+            };
+
+            // Genie conversation state
+            let currentConversationId = null;
+            let isChatLoading = false;
+
+            function initializeDatePicker() {
+                const datePicker = document.getElementById('datePicker');
+                const today = new Date();
+                datePicker.value = today.toISOString().split('T')[0];
+                // No date restrictions - users can select any date
+            }
+
+            // Debounce utility function
+            function debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+
+            function formatTime(hours, minutes) {
+                const period = hours >= 12 ? 'PM' : 'AM';
+                const displayHours = hours % 12 || 12;
+                return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+            }
+
+            function formatTimeForAPI(hours, minutes) {
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+            }
+
+            function generateTimeSlots(baseMinutes, count) {
+                const slots = [];
+                for (let i = 0; i < count; i++) {
+                    const minutes = baseMinutes + i * 5;
+                    if (minutes <= 1440) {
+                        // Don't go beyond midnight
+                        const hours = Math.floor(minutes / 60);
+                        const mins = minutes % 60;
+                        slots.push(formatTimeForAPI(hours, mins));
+                    }
+                }
+                return slots;
+            }
+
+            async function prefetchData() {
+                if (prefetchInProgress || prefetchQueue.size === 0) return;
+
+                prefetchInProgress = true;
+                const selectedDate = document.getElementById('datePicker').value;
+                const parkId = currentPark ? currentPark.park_id : 'DL';
+
+                try {
+                    // Process prefetch queue in parallel for better performance
+                    const prefetchPromises = Array.from(prefetchQueue).map(async (time) => {
+                        // Prefetch main heatmap data only
+                        const dataResponse = await fetch(`/api/data?date=${selectedDate}&time=${time}&park_id=${parkId}`);
+                        if (!dataResponse.ok) {
+                            throw new Error(`HTTP error! status: ${dataResponse.status}`);
+                        }
+                        const data = await dataResponse.json();
+                        console.log(`Prefetched heatmap data for ${time} (${data.length} points)`);
+
+                        // Staff planning data will be calculated from heatmap data when needed
+                        // No separate API call needed for staff planning
+
+                        return time;
+                    });
+
+                    await Promise.all(prefetchPromises);
+                    prefetchQueue.clear();
+                } catch (error) {
+                    console.error('Error prefetching data:', error);
+                } finally {
+                    prefetchInProgress = false;
+                }
+            }
+
+            function queuePrefetch(currentMinutes) {
+                // Prefetch only the next 5 time slots forward (next 25 minutes)
+                const nextSlots = generateTimeSlots(currentMinutes + 5, 5, 1); // Forward from current+5min
+
+                // Add slots to prefetch queue
+                nextSlots.forEach((slot) => prefetchQueue.add(slot));
+
+                console.log(`Queued prefetch: ${nextSlots.length} forward slots`);
+                prefetchData(); // Start prefetching if not already in progress
+            }
+
+            // Modify updateHeatmapData to use debouncing
+            const debouncedUpdateHeatmapData = debounce(async (forceUpdate = false) => {
+                await fetchAndUpdateData({
+                    throttle: true,
+                    forceUpdate: forceUpdate,
+                    showLoading: false,
+                });
+            }, DEBOUNCE_DELAY);
+
+            // Common function for fetching and updating data (used by both debounced functions)
+            async function fetchAndUpdateData(options = {}) {
+                const { showLoading = false, throttle = false, forceUpdate = false } = options;
+
+                // Handle throttling for heatmap updates
+                if (throttle && !forceUpdate) {
+                    const now = Date.now();
+                    if (now - lastHeatmapUpdate < HEATMAP_UPDATE_INTERVAL) {
+                        return; // Throttle updates
+                    }
+                    lastHeatmapUpdate = now;
+                }
+
+                // Show loading spinner if requested
+                if (showLoading) {
+                    document.getElementById('loading-container').style.display = 'flex';
+                }
+
+                try {
+                    // Get current parameters
+                    const selectedDate = document.getElementById('datePicker').value;
+                    const totalMinutes = parseInt(document.getElementById('timeSlider').value);
+                    const hours = Math.floor(totalMinutes / 60);
+                    const minutes = totalMinutes % 60;
+                    const time = formatTimeForAPI(hours, minutes);
+                    const parkId = currentPark ? currentPark.park_id : 'DL';
+
+                    // Fetch data
+                    const response = await fetch(`/api/data?date=${selectedDate}&time=${time}&park_id=${parkId}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    data = await response.json();
+                    console.log(`Fetched data for ${time} (${data.length} points)`);
+
+                    if (!data || data.length === 0) {
+                        console.warn('No data received for current time');
+                        return;
+                    }
+
+                    // Store visitor data globally for redistribution function
+                    window.currentVisitorData = data;
+
+                    // Update staffing data if staffing tab is active
+                    const staffingTab = document.getElementById('staffing-tab');
+                    if (staffingTab && staffingTab.classList.contains('active')) {
+                        updateStaffPlanningData();
+                        // Refresh optimized staffing if optimization is enabled
+                        refreshOptimizedStaffingIfNeeded();
+                    }
+
+                    // Update heatmap visualization
+                    const heatmapData = generateHeatmapPoints().map(
+                        (point) => new google.maps.LatLng(point.latitude, point.longitude)
+                    );
+                    heatmap.setData(heatmapData);
+
+                    // Update stats
+                    updateStats(data);
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                    throw error; // Re-throw for caller to handle
+                } finally {
+                    // Hide loading spinner if it was shown
+                    if (showLoading) {
+                        document.getElementById('loading-container').style.display = 'none';
+                    }
+                }
+            }
+
+            // Create synchronous version for when we need to wait for completion
+            async function updateHeatmapDataSync(forceUpdate = false) {
+                await fetchAndUpdateData({
+                    throttle: true,
+                    forceUpdate: forceUpdate,
+                    showLoading: false,
+                });
+            }
+
+            // Modify updateData to use debouncing
+            const debouncedUpdateData = debounce(async (showLoading = true) => {
+                await fetchAndUpdateData({
+                    throttle: false,
+                    forceUpdate: false,
+                    showLoading: showLoading,
+                });
+            }, DEBOUNCE_DELAY);
+
+            // Create synchronous version for when we need to wait for completion
+            async function updateDataSync(showLoading = true) {
+                await fetchAndUpdateData({
+                    throttle: false,
+                    forceUpdate: false,
+                    showLoading: showLoading,
+                });
+            }
+
+            async function updateTime() {
+                const slider = document.getElementById('timeSlider');
+                const timeDisplay = document.getElementById('timeDisplay');
+                const totalMinutes = parseInt(slider.value);
+                const hours = Math.floor(totalMinutes / 60);
+                const minutes = totalMinutes % 60;
+                timeDisplay.textContent = formatTime(hours, minutes);
+
+                console.log(`Slider moved to ${totalMinutes} minutes (${formatTime(hours, minutes)})`);
+
+                try {
+                    // First, load and display current data
+                    await updateHeatmapDataSync(true);
+
+                    // Update data based on active tab
+                    const revenueTab = document.getElementById('revenue-tab');
+                    const staffingTab = document.getElementById('staffing-tab');
+
+                    if (revenueTab && revenueTab.classList.contains('active')) {
+                        updateFinancialData();
+                    }
+                    if (staffingTab && staffingTab.classList.contains('active')) {
+                        updateStaffPlanningData();
+                    }
+
+                    // Only after current data is loaded and displayed, start prefetching for other time slots
+                    queuePrefetch(totalMinutes);
+                } catch (error) {
+                    console.error('Error in updateTime:', error);
+                    // Even if current data loading fails, still try to update active tabs
+                    const revenueTab = document.getElementById('revenue-tab');
+                    const staffingTab = document.getElementById('staffing-tab');
+
+                    if (revenueTab && revenueTab.classList.contains('active')) {
+                        updateFinancialData();
+                    }
+                    if (staffingTab && staffingTab.classList.contains('active')) {
+                        updateStaffPlanningData();
+                    }
+                    queuePrefetch(totalMinutes);
+                }
+            }
+
+            function togglePlay() {
+                const playButton = document.getElementById('playButton');
+                const playIcon = playButton.querySelector('.play-icon');
+
+                if (isPlaying) {
+                    // Stop playing
+                    clearInterval(playInterval);
+                    playButton.classList.remove('playing');
+                    playIcon.textContent = '▶';
+                    isPlaying = false;
+                } else {
+                    // Start playing
+                    playButton.classList.add('playing');
+                    playIcon.textContent = '⏸';
+                    isPlaying = true;
+
+                    // Start the interval
+                    playInterval = setInterval(async () => {
+                        const slider = document.getElementById('timeSlider');
+                        const currentValue = parseInt(slider.value);
+                        const maxValue = parseInt(slider.max);
+
+                        if (currentValue >= maxValue) {
+                            // Reset to start if we've reached the end
+                            slider.value = slider.min;
+                        } else {
+                            // Move to next 5-minute interval
+                            slider.value = currentValue + 5;
+                        }
+                        updateTime();
+                    }, 1500); // Update every 1.5 seconds for comfortable viewing
+                }
+            }
+
+            // Helper function to pause the slider if it's currently playing
+            function pauseSliderIfPlaying() {
+                if (isPlaying) {
+                    const playButton = document.getElementById('playButton');
+                    const playIcon = playButton.querySelector('.play-icon');
+
+                    // Stop playing
+                    clearInterval(playInterval);
+                    playButton.classList.remove('playing');
+                    playIcon.textContent = '▶';
+                    isPlaying = false;
+                    console.log('Slider paused due to park change');
+                }
+            }
+
+            // Update the updatePark function to use debounced updateData
+            async function updatePark() {
+                const parkSelect = document.getElementById('parkSelect');
+                const selectedParkId = parkSelect.value;
+
+                // Find the selected park in the parks data
+                const selectedPark = parks.find((p) => p.park_id === selectedParkId);
+                if (!selectedPark) return;
+
+                currentPark = selectedPark;
+
+                // Update ticket price display
+                const ticketPriceElement = document.getElementById('ticketPrice');
+                if (ticketPriceElement && selectedPark.ticket_price) {
+                    ticketPriceElement.textContent = `$${selectedPark.ticket_price.toFixed(2)}`;
+                    // Update the italic text with the new ticket price
+                    updateItalicText();
+                }
+
+                // Update map center and bounds
+                map.setCenter({ lat: selectedPark.center_lat, lng: selectedPark.center_lng });
+                const bounds = new google.maps.LatLngBounds(
+                    { lat: selectedPark.bounds_sw_lat, lng: selectedPark.bounds_sw_lng },
+                    { lat: selectedPark.bounds_ne_lat, lng: selectedPark.bounds_ne_lng }
+                );
+                map.fitBounds(bounds);
+
+                // Update park boundary for new park only if staffing tab is active
+                const staffingTab = document.getElementById('staffing-tab');
+                if (staffingTab && staffingTab.classList.contains('active')) {
+                    drawParkBoundary();
+                }
+
+                // Update data for the new park (load current data first, then prefetch will happen)
+                await updateDataSync(true);
+
+                // Update active tab data for the new park
+                const revenueTab = document.getElementById('revenue-tab');
+
+                if (revenueTab && revenueTab.classList.contains('active')) {
+                    updateFinancialData();
+                }
+                if (staffingTab && staffingTab.classList.contains('active')) {
+                    updateStaffPlanningData();
+                }
+            }
+
+            function drawParkBoundary() {
+                // Remove existing boundary if it exists
+                if (parkBoundary) {
+                    parkBoundary.setMap(null);
+                }
+
+                // Always clear quadrant lines first
+                clearQuadrantLines();
+
+                // Only draw park boundary when staffing tab is active
+                const staffingTab = document.getElementById('staffing-tab');
+                if (staffingTab && staffingTab.classList.contains('active')) {
+                    // Create rectangle for park boundary
+                    const parkBounds = new google.maps.LatLngBounds(
+                        { lat: currentPark.bounds_sw_lat, lng: currentPark.bounds_sw_lng },
+                        { lat: currentPark.bounds_ne_lat, lng: currentPark.bounds_ne_lng }
+                    );
+
+                    parkBoundary = new google.maps.Rectangle({
+                        strokeColor: '#FF6B35',
+                        strokeOpacity: 0.8,
+                        strokeWeight: 3,
+                        fillColor: '#FF6B35',
+                        fillOpacity: 0.1,
+                        map: map,
+                        bounds: parkBounds,
+                    });
+
+                    // Add quadrant lines (visual guides)
+                    drawQuadrantLines();
+                }
+                // If not on staffing tab, parkBoundary will remain null (removed)
+            }
+
+            function drawQuadrantLines() {
+                // Clear existing quadrant lines first
+                clearQuadrantLines();
+
+                const centerLat = (currentPark.bounds_sw_lat + currentPark.bounds_ne_lat) / 2;
+                const centerLng = (currentPark.bounds_sw_lng + currentPark.bounds_ne_lng) / 2;
+
+                // Vertical line (divides East/West)
+                const verticalLine = new google.maps.Polyline({
+                    path: [
+                        { lat: currentPark.bounds_sw_lat, lng: centerLng },
+                        { lat: currentPark.bounds_ne_lat, lng: centerLng },
+                    ],
+                    geodesic: true,
+                    strokeColor: '#FF6B35',
+                    strokeOpacity: 0.5,
+                    strokeWeight: 2,
+                    map: map,
+                });
+
+                // Horizontal line (divides North/South)
+                const horizontalLine = new google.maps.Polyline({
+                    path: [
+                        { lat: centerLat, lng: currentPark.bounds_sw_lng },
+                        { lat: centerLat, lng: currentPark.bounds_ne_lng },
+                    ],
+                    geodesic: true,
+                    strokeColor: '#FF6B35',
+                    strokeOpacity: 0.5,
+                    strokeWeight: 2,
+                    map: map,
+                });
+
+                // Store references to the lines
+                quadrantLines.push(verticalLine, horizontalLine);
+            }
+
+            function clearQuadrantLines() {
+                // Remove all existing quadrant lines
+                quadrantLines.forEach((line) => line.setMap(null));
+                quadrantLines = [];
+            }
+
+            function clearTrashMarkers() {
+                // Remove all existing trash markers
+                trashMarkers.forEach((marker) => marker.setMap(null));
+                trashMarkers = [];
+            }
+
+            function updateTrashMarkers() {
+                // Clear existing trash markers
+                clearTrashMarkers();
+
+                // Only update if we have staffing data
+                if (!lastStaffingData || !lastStaffingData.quadrants) {
+                    return;
+                }
+
+                // Check each quadrant for trash service needs
+                Object.keys(lastStaffingData.quadrants).forEach((quadrant) => {
+                    const quadData = lastStaffingData.quadrants[quadrant];
+                    const quadrantKey = quadrant.toLowerCase();
+                    const quadrantStaffCount = quadrantStaff[quadrantKey] ?? 5;
+                    const visitorToStaffRatio = quadrantStaffCount > 0 ? quadData.visitors / quadrantStaffCount : 0;
+
+                    // Add trash marker if ratio > 70
+                    if (visitorToStaffRatio > 70 && quadData.center_lat && quadData.center_lng) {
+                        addTrashMarker(quadrant, quadData.center_lat, quadData.center_lng);
+                    }
+                });
+            }
+
+            function addTrashMarker(quadrant, lat, lng) {
+                const marker = new google.maps.Marker({
+                    position: { lat: lat, lng: lng },
+                    map: map,
+                    icon: {
+                        url:
+                            'data:image/svg+xml;charset=UTF-8,' +
+                            encodeURIComponent(`
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="16" cy="16" r="15" fill="#000000" opacity="0.8"/>
+                                <g transform="translate(4,4)">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </g>
+                            </svg>
+                        `),
+                        scaledSize: new google.maps.Size(32, 32),
+                        anchor: new google.maps.Point(16, 16),
+                    },
+                    title: `${quadrant} Quadrant - High Visitor Density Alert`,
+                });
+
+                trashMarkers.push(marker);
+            }
+
+            function updateStats(data) {
+                const onRides = data.reduce((sum, point) => sum + (point.at_ride_count || 0), 0);
+                const waiting = data.reduce((sum, point) => sum + (point.waiting_count || 0), 0);
+                const inTransit = data.reduce((sum, point) => sum + (point.in_transit_count || 0), 0);
+
+                // Calculate total and active visitors
+                const totalVisitors = data.reduce((sum, point) => sum + (point.value || 0), 0);
+                const activeVisitors = data.reduce((sum, point) => sum + (point.active_visitors || 0), 0);
+
+                // Calculate age distribution from the data
+                const adultCount = data.reduce((sum, point) => sum + (point.adult_count || 0), 0);
+                const adultRatio = totalVisitors > 0 ? Math.round((adultCount / totalVisitors) * 100) : 0;
+                const activeRatio = totalVisitors > 0 ? Math.round((activeVisitors / totalVisitors) * 100) : 0;
+
+                // Calculate weather impact metrics
+                const reroutedCount = data.reduce((sum, point) => sum + (point.rerouted_count || 0), 0);
+
+                const avgWeatherSensitivity =
+                    data.length > 0 && data[0].avg_weather_sensitivity
+                        ? (data[0].avg_weather_sensitivity * 100).toFixed(1) + '%'
+                        : 'N/A';
+
+                // Update display
+                document.getElementById('totalVisitorsCount').textContent = totalVisitors.toLocaleString();
+                document.getElementById('onRidesCount').textContent = onRides.toLocaleString();
+                document.getElementById('waitingCount').textContent = waiting.toLocaleString();
+                document.getElementById('inTransitCount').textContent = inTransit.toLocaleString();
+                document.getElementById('activeVisitorsCount').textContent = activeVisitors.toLocaleString();
+                document.getElementById('adultCount').textContent = adultCount.toLocaleString();
+                document.getElementById('adultRatio').textContent = `${adultRatio}%`;
+                document.getElementById('activeRatio').textContent = `${activeRatio}%`;
+
+                // Update weather impact stats
+                document.getElementById('reroutedCount').textContent = reroutedCount.toLocaleString();
+
+                document.getElementById('avgWeatherSensitivity').textContent = avgWeatherSensitivity;
+
+                // Update attraction statistics if available
+                if (data.length > 0) {
+                    const firstPoint = data[0];
+                    if (firstPoint.most_people_riding_attraction) {
+                        const ridingName = firstPoint.most_people_riding_attraction.replace('_DL', '');
+                        document.getElementById('topRidingAttraction').textContent = ridingName;
+                        document.getElementById('topRidingCount').textContent = `${
+                            firstPoint.most_people_riding_count || 0
+                        } people`;
+                    }
+                    if (firstPoint.most_people_waiting_attraction) {
+                        const waitingName = firstPoint.most_people_waiting_attraction.replace('_DL', '');
+                        document.getElementById('topWaitingAttraction').textContent = waitingName;
+                        document.getElementById('topWaitingCount').textContent = `${
+                            firstPoint.most_people_waiting_count || 0
+                        } people`;
+                    }
+
+                    // Update weather statistics if available
+                    console.log('Weather data debug:', {
+                        TEMPERATURE: firstPoint.TEMPERATURE,
+                        TEMPERATURE_REALFEEL: firstPoint.TEMPERATURE_REALFEEL,
+                        HUMIDITY_RELATIVE: firstPoint.HUMIDITY_RELATIVE,
+                        PRECIPITATION_PROBABILITY: firstPoint.PRECIPITATION_PROBABILITY,
+                        WIND_SPEED: firstPoint.WIND_SPEED,
+                        INDEX_UV: firstPoint.INDEX_UV,
+                    });
+                    if (firstPoint.TEMPERATURE !== undefined && firstPoint.TEMPERATURE !== null) {
+                        document.getElementById('temperature').textContent = `${Math.round(
+                            parseFloat(firstPoint.TEMPERATURE)
+                        )}°F`;
+                    } else {
+                        document.getElementById('temperature').textContent = 'No forecast data';
+                    }
+                    if (firstPoint.TEMPERATURE_REALFEEL !== undefined && firstPoint.TEMPERATURE_REALFEEL !== null) {
+                        document.getElementById('temperatureRealfeel').textContent = `${Math.round(
+                            parseFloat(firstPoint.TEMPERATURE_REALFEEL)
+                        )}°F`;
+                    } else {
+                        document.getElementById('temperatureRealfeel').textContent = 'No forecast data';
+                    }
+                    if (firstPoint.HUMIDITY_RELATIVE !== undefined && firstPoint.HUMIDITY_RELATIVE !== null) {
+                        document.getElementById('humidity').textContent = `${Math.round(
+                            parseFloat(firstPoint.HUMIDITY_RELATIVE)
+                        )}%`;
+                    } else {
+                        document.getElementById('humidity').textContent = 'No forecast data';
+                    }
+                    if (firstPoint.PRECIPITATION_PROBABILITY !== undefined && firstPoint.PRECIPITATION_PROBABILITY !== null) {
+                        document.getElementById('precipitationProbability').textContent = `${Math.round(
+                            parseFloat(firstPoint.PRECIPITATION_PROBABILITY)
+                        )}%`;
+                    } else {
+                        document.getElementById('precipitationProbability').textContent = 'No forecast data';
+                    }
+                    if (firstPoint.WIND_SPEED !== undefined && firstPoint.WIND_SPEED !== null) {
+                        document.getElementById('windSpeed').textContent = `${Math.round(parseFloat(firstPoint.WIND_SPEED))} mph`;
+                    } else {
+                        document.getElementById('windSpeed').textContent = 'No forecast data';
+                    }
+                    if (firstPoint.INDEX_UV !== undefined && firstPoint.INDEX_UV !== null) {
+                        document.getElementById('uvIndex').textContent = `${Math.round(parseFloat(firstPoint.INDEX_UV))}`;
+                    } else {
+                        document.getElementById('uvIndex').textContent = 'No forecast data';
+                    }
+                }
+            }
+
+            // Generate additional points around each data point
+            function generateHeatmapPoints() {
+                const points = [];
+                const unit = 0.000005;
+                const radius = 25;
+
+                data.forEach((point) => {
+                    for (let i = 0; i < point.value; i++) {
+                        const randX = (Math.random() * radius * 2 - radius) * unit;
+                        const randY = (Math.random() * radius * 2 - radius) * unit;
+                        points.push({
+                            latitude: point.latitude + randX,
+                            longitude: point.longitude + randY,
+                        });
+                    }
+                });
+                return points;
+            }
+
+            let parks = [];
+
+            async function initMap() {
+                // Get available parks
+                const response = await fetch('/api/parks');
+                parks = await response.json();
+
+                // Populate park selector
+                const parkSelect = document.getElementById('parkSelect');
+                parks.forEach((park) => {
+                    const option = document.createElement('option');
+                    option.value = park.park_id;
+                    option.textContent = park.park_name;
+                    parkSelect.appendChild(option);
+                });
+
+                // Set default park to Disneyland
+                const defaultPark = parks.find((p) => p.park_id === 'DL') || parks[0];
+                currentPark = defaultPark;
+                parkSelect.value = defaultPark.park_id;
+
+                // Update ticket price display for default park
+                const ticketPriceElement = document.getElementById('ticketPrice');
+                if (ticketPriceElement && defaultPark.ticket_price) {
+                    ticketPriceElement.textContent = `$${defaultPark.ticket_price.toFixed(2)}`;
+                    // Update the italic text with the default ticket price
+                    updateItalicText();
+                }
+
+                // Create the map
+                map = new google.maps.Map(document.getElementById('map'), {
+                    zoom: 17,
+                    center: { lat: defaultPark.center_lat, lng: defaultPark.center_lng },
+                    mapTypeId: 'roadmap',
+                });
+
+                // Set the bounds to cover the park area
+                const bounds = new google.maps.LatLngBounds(
+                    { lat: defaultPark.bounds_sw_lat, lng: defaultPark.bounds_sw_lng },
+                    { lat: defaultPark.bounds_ne_lat, lng: defaultPark.bounds_ne_lng }
+                );
+                map.fitBounds(bounds);
+
+                // Create the heatmap layer
+                const heatmapData = generateHeatmapPoints().map(
+                    (point) => new google.maps.LatLng(point.latitude, point.longitude)
+                );
+
+                heatmap = new google.maps.visualization.HeatmapLayer({
+                    data: heatmapData,
+                    map: map,
+                    radius: 15,
+                    opacity: 0.8,
+                });
+
+                // Draw park boundary only if staffing tab is initially active
+                const staffingTab = document.getElementById('staffing-tab');
+                if (staffingTab && staffingTab.classList.contains('active')) {
+                    drawParkBoundary();
+                }
+
+                // Initialize date picker
+                initializeDatePicker();
+
+                // Initialize quadrant staff sliders
+                initializeQuadrantStaffSliders();
+
+                // Load initial data (sync version for initial load)
+                await updateDataSync();
+
+                // Start prefetching for nearby time slots
+                const currentMinutes = parseInt(document.getElementById('timeSlider').value);
+                queuePrefetch(currentMinutes);
+
+                // Hide loading container
+                document.getElementById('loading-container').style.display = 'none';
+            }
+
+            function addMessage(text, type) {
+                const messagesContainer = document.getElementById('chatMessages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}`;
+                messageDiv.textContent = text;
+                messagesContainer.appendChild(messageDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                return messageDiv; // Return the created element
+            }
+
+            async function startGenieConversation() {
+                try {
+                    const response = await fetch('/api/genie/start-conversation', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            question: 'Initialize session for Disneyland data analysis',
+                        }),
+                    });
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        console.error('Error starting conversation:', data.error);
+                        return;
+                    }
+
+                    currentConversationId = data.conversation_id;
+                    console.log('Started Genie conversation:', currentConversationId);
+                } catch (error) {
+                    console.error('Error starting Genie conversation:', error);
+                }
+            }
+
+            async function askQuestion(question) {
+                if (isChatLoading) return;
+
+                // Hide question starters after first question
+                const chatButtons = document.querySelector('.chat-buttons');
+                if (chatButtons) {
+                    chatButtons.style.display = 'none';
+                }
+
+                // Get current context and prepend to question
+                const selectedDate = document.getElementById('datePicker').value;
+                const totalMinutes = parseInt(document.getElementById('timeSlider').value);
+                const hours = Math.floor(totalMinutes / 60);
+                const minutes = totalMinutes % 60;
+                const displayTime = formatTime(hours, minutes);
+                const parkName = currentPark ? currentPark.park_name : 'Disneyland';
+
+                const contextualizedQuestion = `I'm currently viewing ${parkName} at ${displayTime} on ${selectedDate}. ${question}`;
+
+                // Add the user's question to the chat
+                addMessage(question, 'sent');
+
+                // Show loading message
+                const loadingDiv = addMessage('Thinking...', 'received');
+                isChatLoading = true;
+
+                try {
+                    let response;
+
+                    if (currentConversationId) {
+                        // Continue existing conversation
+                        response = await fetch('/api/genie/continue-conversation', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                conversation_id: currentConversationId,
+                                question: contextualizedQuestion,
+                            }),
+                        });
+                    } else {
+                        // Start new conversation with the user's question
+                        response = await fetch('/api/genie/start-conversation', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                question: contextualizedQuestion,
+                            }),
+                        });
+                    }
+
+                    const data = await response.json();
+
+                    // Remove loading message
+                    if (loadingDiv && loadingDiv.parentNode) {
+                        loadingDiv.remove();
+                    }
+
+                    if (data.error) {
+                        addMessage('Sorry, I encountered an error: ' + data.error, 'received');
+                        return;
+                    }
+
+                    // Update conversation ID if this was a new conversation
+                    if (!currentConversationId && data.conversation_id) {
+                        currentConversationId = data.conversation_id;
+                    }
+
+                    // Display the response
+                    if (data.has_data && data.data) {
+                        // Display data as a table
+                        const tableHtml = createDataTable(data.data);
+                        addMessageWithHTML(tableHtml, 'received');
+                    } else {
+                        // Display text response
+                        addMessage(data.text || data.response, 'received');
+                    }
+                } catch (error) {
+                    // Remove loading message
+                    if (loadingDiv && loadingDiv.parentNode) {
+                        loadingDiv.remove();
+                    }
+                    console.error('Error asking question:', error);
+                    addMessage('Sorry, there was an error processing your request.', 'received');
+                } finally {
+                    isChatLoading = false;
+                }
+            }
+
+            function createDataTable(data) {
+                if (!data || data.length === 0) {
+                    return '<p>No data available</p>';
+                }
+
+                const columns = Object.keys(data[0]);
+                let tableHtml = '<table class="data-table"><thead><tr>';
+
+                // Add header row
+                columns.forEach((column) => {
+                    tableHtml += `<th>${column.replace(/_/g, ' ').toUpperCase()}</th>`;
+                });
+                tableHtml += '</tr></thead><tbody>';
+
+                // Add data rows
+                data.forEach((row) => {
+                    tableHtml += '<tr>';
+                    columns.forEach((column) => {
+                        const value = row[column];
+                        tableHtml += `<td>${value !== null && value !== undefined ? value : ''}</td>`;
+                    });
+                    tableHtml += '</tr>';
+                });
+
+                tableHtml += '</tbody></table>';
+                return tableHtml;
+            }
+
+            function addMessageWithHTML(html, type) {
+                const messagesContainer = document.getElementById('chatMessages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}`;
+                messageDiv.innerHTML = html;
+                messagesContainer.appendChild(messageDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                return messageDiv;
+            }
+
+            function handleChatKeyPress(event) {
+                if (event.key === 'Enter') {
+                    sendChatMessage();
+                }
+            }
+
+            function sendChatMessage() {
+                const input = document.getElementById('chatInput');
+                const question = input.value.trim();
+
+                if (question && !isChatLoading) {
+                    askQuestion(question);
+                    input.value = '';
+                }
+            }
+
+            // Tab switching function
+            function switchTab(tabName) {
+                // Update tab buttons
+                const tabButtons = document.querySelectorAll('.tab-button');
+                tabButtons.forEach((button) => {
+                    button.classList.remove('active');
+                });
+                event.target.classList.add('active');
+
+                // Update tab content
+                const tabContents = document.querySelectorAll('.tab-content');
+                tabContents.forEach((content) => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+
+                // Load data when switching tabs
+                if (tabName === 'revenue') {
+                    updateFinancialData();
+                } else if (tabName === 'staffing') {
+                    // Ensure we have data before updating staffing info
+                    if (!data || data.length === 0) {
+                        console.log('No data available, loading data first...');
+                        // Trigger data load and staffing will update via the hook
+                        updateDataSync(false);
+                    } else {
+                        updateStaffPlanningData();
+                    }
+                    // Staff planning data is calculated from existing heatmap data
+                    // Redraw park boundary with quadrant lines
+                    drawParkBoundary();
+                }
+
+                // Update park boundary when switching away from staffing tab
+                if (tabName !== 'staffing') {
+                    drawParkBoundary();
+                    // Clear trash markers when switching away from staffing tab
+                    clearTrashMarkers();
+                }
+            }
+
+            // Helper function to update the italic text with current ticket price and avg spend
+            function updateItalicText() {
+                const avgSpendText = document.querySelector('p[style*="font-style: italic"]');
+                const ticketPriceElement = document.getElementById('ticketPrice');
+                const avgSpendSlider = document.getElementById('avgSpendSlider');
+
+                if (avgSpendText && ticketPriceElement && avgSpendSlider) {
+                    const ticketPrice = ticketPriceElement.textContent.replace('$', '');
+                    const avgSpend = parseFloat(avgSpendSlider.value).toFixed(2);
+                    avgSpendText.innerHTML = `Based on <span id="ticketPrice">$${ticketPrice}</span> average ticket price and $${avgSpend} average spend per restaurant visitor`;
+                }
+            }
+
+            // Function to update avg spend display and trigger financial data update
+            function updateAvgSpend() {
+                const slider = document.getElementById('avgSpendSlider');
+                const valueDisplay = document.getElementById('avgSpendValue');
+                const value = parseFloat(slider.value);
+                valueDisplay.textContent = `$${value.toFixed(2)}`;
+
+                // Update the italic text at the bottom with the new average spend value
+                updateItalicText();
+
+                // Update financial data with new avg spend value
+                if (document.getElementById('revenue-tab').classList.contains('active')) {
+                    updateFinancialData();
+                }
+            }
+
+            // Staffing slider update functions
+            function updateRideStaff() {
+                const slider = document.getElementById('rideStaffSlider');
+                const valueDisplay = document.getElementById('rideStaffValue');
+                rideStaffPerRide = parseInt(slider.value);
+                valueDisplay.textContent = rideStaffPerRide;
+
+                // Only update UI if staffing tab is active
+                const staffingTab = document.getElementById('staffing-tab');
+                if (staffingTab && staffingTab.classList.contains('active')) {
+                    updateStaffPlanningUI();
+                }
+            }
+
+            function updateRestaurantStaff() {
+                const slider = document.getElementById('restaurantStaffSlider');
+                const valueDisplay = document.getElementById('restaurantStaffValue');
+                restaurantStaffPerRestaurant = parseInt(slider.value);
+                valueDisplay.textContent = restaurantStaffPerRestaurant;
+
+                // Only update UI if staffing tab is active
+                const staffingTab = document.getElementById('staffing-tab');
+                if (staffingTab && staffingTab.classList.contains('active')) {
+                    updateStaffPlanningUI();
+                }
+            }
+
+            // Sanitation staff function removed - now handled per quadrant
+
+            function updateQuadrantStaff(quadrant) {
+                const slider = document.getElementById(`quadrant-${quadrant}-staff-slider`);
+
+                if (!slider) {
+                    console.error(`Slider not found for quadrant: ${quadrant}`);
+                    return;
+                }
+
+                const sliderValue = slider.value;
+                const staffCount = parseInt(sliderValue) || 0;
+
+                console.log(`Updating ${quadrant} staff: slider value = ${sliderValue}, parsed = ${staffCount}`);
+
+                // Update the quadrant staff count
+                quadrantStaff[quadrant] = staffCount;
+
+                // Update trash markers based on new staffing ratios
+                updateTrashMarkers();
+
+                // Only update UI if staffing tab is active
+                const staffingTab = document.getElementById('staffing-tab');
+                if (staffingTab && staffingTab.classList.contains('active')) {
+                    updateStaffPlanningUI();
+                }
+            }
+
+            function initializeQuadrantStaffSliders() {
+                // Initialize all quadrant staff sliders with current values
+                ['nw', 'ne', 'sw', 'se'].forEach((quadrant) => {
+                    const slider = document.getElementById(`quadrant-${quadrant}-staff-slider`);
+
+                    if (slider) {
+                        slider.value = quadrantStaff[quadrant];
+                    }
+                });
+            }
+
+            function toggleStaffingMode() {
+                const checkbox = document.getElementById('optimizeStaffingCheckbox');
+                const isOptimized = checkbox.checked;
+
+                console.log(`Switching to ${isOptimized ? 'optimized' : 'manual'} mode`);
+
+                // Get all quadrant sliders
+                const sliders = ['nw', 'ne', 'sw', 'se'].map((quadrant) =>
+                    document.getElementById(`quadrant-${quadrant}-staff-slider`)
+                );
+
+                if (isOptimized) {
+                    // Optimized mode: hide sliders and fetch optimized values
+                    sliders.forEach((slider) => {
+                        if (slider) slider.style.display = 'none';
+                    });
+
+                    // Fetch optimized staffing data (avoid double calls)
+                    // Only call immediately if no debounced call is pending
+                    if (!window.optimizedStaffingTimeout) {
+                        fetchOptimizedStaffing();
+                    } else {
+                        // If debounced call is pending, let it handle the fetch
+                        console.log('Debounced optimized staffing call pending, skipping immediate fetch');
+                    }
+
+                    // Skip old auto-redistribution - new hourly optimization handles this
+                    console.log('Using new hourly optimization - skipping old auto-redistribution');
+                } else {
+                    // Manual mode: show sliders
+                    sliders.forEach((slider) => {
+                        if (slider) slider.style.display = 'block';
+                    });
+
+                    // Reset to manual values
+                    updateStaffPlanningUI();
+
+                    // Update trash markers with manual staffing values
+                    updateTrashMarkers();
+                }
+            }
+
+            async function fetchOptimizedStaffing() {
+                const checkbox = document.getElementById('optimizeStaffingCheckbox');
+                if (!checkbox || !checkbox.checked) {
+                    return; // Only fetch if optimization is enabled
+                }
+
+                try {
+                    const date = document.getElementById('datePicker').value;
+                    const time = document.getElementById('timeSlider').value;
+                    const parkId = document.getElementById('parkSelect').value;
+
+                    // Convert time slider value to HH:MM:SS format
+                    const hours = Math.floor(time / 60);
+                    const minutes = time % 60;
+                    const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+
+                    // Only fetch from API if we haven't optimized for this hour yet
+                    if (lastOptimizationHour !== hours || !hourlyStaffTotal) {
+                        console.log(`🔄 Fetching HOURLY optimization for hour ${hours}`);
+
+                        const response = await fetch(`/api/optimized-staffing?date=${date}&time=${timeStr}&park_id=${parkId}`);
+                        const data = await response.json();
+
+                        if (data.error) {
+                            console.error('Error in optimized staffing response:', data.error);
+                            return;
+                        }
+
+                        if (data.total_staff_needed) {
+                            // Store the HOURLY total staff needed
+                            hourlyStaffTotal = data.total_staff_needed;
+                            lastOptimizationHour = hours;
+
+                            // Now redistribute the total across quadrants using current visitor data
+                            if (window.currentVisitorData && window.currentVisitorData.length > 0) {
+                                redistributeHourlyStaffAcrossQuadrants(hourlyStaffTotal, window.currentVisitorData);
+                            } else {
+                                // Fallback: start with 1 each, distribute remaining evenly
+                                console.log('No visitor data available yet, using fallback distribution');
+                                const quadrantStaffFallback = { nw: 1, ne: 1, sw: 1, se: 1 };
+                                let remainingStaff = hourlyStaffTotal - 4;
+
+                                if (remainingStaff > 0) {
+                                    const extraPerQuadrant = Math.floor(remainingStaff / 4);
+                                    const extraRemainder = remainingStaff % 4;
+
+                                    Object.keys(quadrantStaffFallback).forEach((quadrant, index) => {
+                                        quadrantStaffFallback[quadrant] += extraPerQuadrant;
+                                        if (index < extraRemainder) {
+                                            quadrantStaffFallback[quadrant]++;
+                                        }
+                                    });
+                                }
+
+                                Object.assign(quadrantStaff, quadrantStaffFallback);
+                                updateStaffPlanningUI();
+                                updateTrashMarkers();
+                            }
+
+                            console.log(`📊 HOURLY STAFF TOTAL: ${hourlyStaffTotal} staff needed for hour ${hours}`);
+                            console.log(`Peak 5-min window: ${data.max_visitors_in_any_5min_window} visitors`);
+                            console.log(`Total hourly visitors: ${data.total_hourly_visitors}`);
+                            console.log(`Optimization criteria: ${data.optimization_criteria}`);
+                            console.log(`Staffing notes: ${data.staffing_notes}`);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error fetching optimized staffing:', error);
+                }
+            }
+
+            function redistributeHourlyStaffAcrossQuadrants(totalStaff, visitorData) {
+                console.log(`🔄 Redistributing ${totalStaff} staff across quadrants based on current visitor data...`);
+
+                // Calculate current quadrant visitor distribution from visitorData
+                const quadrantVisitors = { NW: 0, NE: 0, SW: 0, SE: 0 };
+                const quadrantCenter = { lat: 0, lng: 0 };
+                let totalVisitors = 0;
+
+                // Use same center calculation as backend (park bounds center)
+                if (currentPark && currentPark.bounds_sw_lat && currentPark.bounds_ne_lat) {
+                    quadrantCenter.lat = (currentPark.bounds_sw_lat + currentPark.bounds_ne_lat) / 2;
+                    quadrantCenter.lng = (currentPark.bounds_sw_lng + currentPark.bounds_ne_lng) / 2;
+                    console.log(`Using park bounds center: ${quadrantCenter.lat}, ${quadrantCenter.lng}`);
+                } else {
+                    // Fallback: calculate from visitor data if park bounds not available
+                    visitorData.forEach((point) => {
+                        quadrantCenter.lat += point.latitude;
+                        quadrantCenter.lng += point.longitude;
+                    });
+                    quadrantCenter.lat /= visitorData.length;
+                    quadrantCenter.lng /= visitorData.length;
+                    console.log(`Using visitor data center (fallback): ${quadrantCenter.lat}, ${quadrantCenter.lng}`);
+                }
+
+                // Distribute visitors into quadrants
+                visitorData.forEach((point) => {
+                    let quadrant = 'UNKNOWN';
+                    if (point.latitude >= quadrantCenter.lat && point.longitude < quadrantCenter.lng) {
+                        quadrant = 'NW';
+                    } else if (point.latitude >= quadrantCenter.lat && point.longitude >= quadrantCenter.lng) {
+                        quadrant = 'NE';
+                    } else if (point.latitude < quadrantCenter.lat && point.longitude < quadrantCenter.lng) {
+                        quadrant = 'SW';
+                    } else if (point.latitude < quadrantCenter.lat && point.longitude >= quadrantCenter.lng) {
+                        quadrant = 'SE';
+                    }
+
+                    if (quadrant !== 'UNKNOWN') {
+                        quadrantVisitors[quadrant] += point.value || 0;
+                        totalVisitors += point.value || 0;
+                    }
+                });
+
+                console.log('Current quadrant distribution:', quadrantVisitors);
+
+                // Redistribute total staff using greedy algorithm
+                const quadrantStaffNew = { nw: 1, ne: 1, sw: 1, se: 1 }; // Start with 1 staff each
+                let remainingStaff = totalStaff - 4; // Subtract the 4 minimum staff already allocated
+
+                if (totalVisitors > 0 && remainingStaff > 0) {
+                    // Greedy allocation: add staff to quadrant with highest current ratio
+                    for (let i = 0; i < remainingStaff; i++) {
+                        let bestQuadrant = null;
+                        let bestRatio = -1;
+
+                        // Find quadrant with highest current ratio (visitors/staff)
+                        Object.keys(quadrantVisitors).forEach((quadrant) => {
+                            const visitors = quadrantVisitors[quadrant];
+                            const currentStaff = quadrantStaffNew[quadrant.toLowerCase()];
+                            if (visitors > 0 && currentStaff > 0) {
+                                const ratio = visitors / currentStaff;
+                                console.log(
+                                    `📊 ${quadrant}: ${visitors} visitors / ${currentStaff} staff = ${ratio.toFixed(2)} ratio`
+                                );
+                                if (ratio > bestRatio) {
+                                    bestRatio = ratio;
+                                    bestQuadrant = quadrant.toLowerCase();
+                                }
+                            } else if (visitors === 0) {
+                                console.log(`🚫 ${quadrant}: ${visitors} visitors - skipping (no visitors)`);
+                            }
+                        });
+
+                        // Add staff to the quadrant with highest ratio
+                        if (bestQuadrant) {
+                            quadrantStaffNew[bestQuadrant]++;
+                            console.log(`🔄 Added staff to ${bestQuadrant} (ratio: ${bestRatio.toFixed(2)})`);
+                        }
+                    }
+                } else if (remainingStaff > 0) {
+                    // If no visitor data, distribute remaining staff evenly
+                    const extraPerQuadrant = Math.floor(remainingStaff / 4);
+                    const extraRemainder = remainingStaff % 4;
+
+                    Object.keys(quadrantStaffNew).forEach((quadrant, index) => {
+                        quadrantStaffNew[quadrant] += extraPerQuadrant;
+                        if (index < extraRemainder) {
+                            quadrantStaffNew[quadrant]++;
+                        }
+                    });
+                }
+
+                // Update global quadrant staff
+                Object.assign(quadrantStaff, quadrantStaffNew);
+
+                // Update UI sliders and displays
+                Object.keys(quadrantStaffNew).forEach((quadrant) => {
+                    const slider = document.getElementById(`quadrant-${quadrant}-staff-slider`);
+                    if (slider) {
+                        slider.value = quadrantStaffNew[quadrant];
+                    }
+                });
+
+                // Update staff planning UI
+                updateStaffPlanningUI();
+
+                // Update trash markers
+                updateTrashMarkers();
+
+                console.log('✅ Hourly staff redistributed:', quadrantStaffNew);
+            }
+
+            // Function to refresh optimized staffing when data changes
+            function refreshOptimizedStaffingIfNeeded() {
+                const checkbox = document.getElementById('optimizeStaffingCheckbox');
+                if (checkbox && checkbox.checked) {
+                    // Check if we need to fetch new hourly data or just redistribute
+                    const currentHour = Math.floor(document.getElementById('timeSlider').value / 60);
+
+                    if (lastOptimizationHour !== currentHour || !hourlyStaffTotal) {
+                        // Need to fetch new hourly data
+                        if (window.optimizedStaffingTimeout) {
+                            clearTimeout(window.optimizedStaffingTimeout);
+                        }
+                        window.optimizedStaffingTimeout = setTimeout(() => {
+                            fetchOptimizedStaffing();
+                        }, 500); // 500ms debounce
+                    } else if (hourlyStaffTotal && window.currentVisitorData && window.currentVisitorData.length > 0) {
+                        // Just redistribute existing hourly total with new visitor data
+                        console.log(`🔄 Redistributing existing hourly total (${hourlyStaffTotal}) with updated visitor data`);
+                        redistributeHourlyStaffAcrossQuadrants(hourlyStaffTotal, window.currentVisitorData);
+                    }
+                }
+            }
+
+            // Function to calculate staff:visitor ratio and staff level
+
+            // Function to update staff planning data
+            // Function to calculate quadrant data from existing map data
+            function calculateQuadrantDataFromMapData(mapData) {
+                if (!mapData || !currentPark || !currentPark.bounds_sw_lat) {
+                    return null;
+                }
+
+                // Get park bounds
+                const sw_lat = currentPark.bounds_sw_lat;
+                const sw_lng = currentPark.bounds_sw_lng;
+                const ne_lat = currentPark.bounds_ne_lat;
+                const ne_lng = currentPark.bounds_ne_lng;
+
+                // Calculate center point
+                const center_lat = (sw_lat + ne_lat) / 2;
+                const center_lng = (sw_lng + ne_lng) / 2;
+
+                // Initialize quadrant data
+                const quadrants = {
+                    NW: { visitors: 0, density: 0, data_points: 0, center_lat: 0, center_lng: 0, points: [] },
+                    NE: { visitors: 0, density: 0, data_points: 0, center_lat: 0, center_lng: 0, points: [] },
+                    SW: { visitors: 0, density: 0, data_points: 0, center_lat: 0, center_lng: 0, points: [] },
+                    SE: { visitors: 0, density: 0, data_points: 0, center_lat: 0, center_lng: 0, points: [] },
+                };
+
+                // Process each data point and assign to quadrant
+                mapData.forEach((point) => {
+                    const lat = point.latitude;
+                    const lng = point.longitude;
+                    const visitors = point.value || 0;
+
+                    let quadrant;
+                    if (lat >= center_lat && lng < center_lng) {
+                        quadrant = 'NW';
+                    } else if (lat >= center_lat && lng >= center_lng) {
+                        quadrant = 'NE';
+                    } else if (lat < center_lat && lng < center_lng) {
+                        quadrant = 'SW';
+                    } else if (lat < center_lat && lng >= center_lng) {
+                        quadrant = 'SE';
+                    } else {
+                        return; // Skip points that don't fit in any quadrant
+                    }
+
+                    quadrants[quadrant].visitors += visitors;
+                    quadrants[quadrant].points.push({ lat, lng, visitors });
+                    quadrants[quadrant].data_points++;
+                });
+
+                // Calculate density and center points for each quadrant
+                Object.keys(quadrants).forEach((quad) => {
+                    const quadData = quadrants[quad];
+                    if (quadData.data_points > 0) {
+                        quadData.density = quadData.visitors / quadData.data_points;
+
+                        // Calculate center point
+                        const totalLat = quadData.points.reduce((sum, p) => sum + p.lat, 0);
+                        const totalLng = quadData.points.reduce((sum, p) => sum + p.lng, 0);
+                        quadData.center_lat = totalLat / quadData.data_points;
+                        quadData.center_lng = totalLng / quadData.data_points;
+
+                        // Determine staff level based on both visitor count and allocated staff
+                        const quadrantKey = quad.toLowerCase();
+                        const allocatedStaff = quadrantStaff[quadrantKey] || 5;
+                        const staffToVisitorRatio = allocatedStaff > 0 ? allocatedStaff / quadData.visitors : 0;
+
+                        // Staff level based on staffing adequacy (staff per visitor)
+                        if (staffToVisitorRatio >= 0.02) {
+                            // 1 staff per 50 visitors or better
+                            quadData.staff_level = 'OPTIMAL';
+                        } else if (staffToVisitorRatio >= 0.014) {
+                            // 1 staff per 70 visitors
+                            quadData.staff_level = 'GOOD';
+                        } else if (staffToVisitorRatio >= 0.01) {
+                            // 1 staff per 100 visitors
+                            quadData.staff_level = 'ADEQUATE';
+                        } else if (staffToVisitorRatio >= 0.005) {
+                            // 1 staff per 200 visitors
+                            quadData.staff_level = 'LOW';
+                        } else if (quadData.visitors > 0) {
+                            quadData.staff_level = 'INSUFFICIENT';
+                        } else {
+                            quadData.staff_level = 'NO_DATA';
+                        }
+
+                        // Check for trash service needs based on visitor-to-staff ratio
+                        const quadrantStaffCount = quadrantStaff[quad] || 5;
+                        const visitorToStaffRatio = quadrantStaffCount > 0 ? quadData.visitors / quadrantStaffCount : 0;
+                        quadData.needs_trash_service = visitorToStaffRatio > 70;
+                    } else {
+                        quadData.staff_level = 'NO_DATA';
+                        quadData.needs_trash_service = false;
+                    }
+
+                    // Remove points array to reduce memory usage
+                    delete quadData.points;
+                });
+
+                const total_visitors = Object.values(quadrants).reduce((sum, q) => sum + q.visitors, 0);
+
+                // Debug logging to verify totals
+                console.log('Quadrant breakdown:', quadrants);
+                console.log('Total visitors across all quadrants:', total_visitors);
+
+                const trash_alert_quadrants = Object.keys(quadrants).filter((q) => quadrants[q].needs_trash_service);
+
+                return {
+                    park_bounds: {
+                        sw_lat,
+                        sw_lng,
+                        ne_lat,
+                        ne_lng,
+                        nw_lat: ne_lat,
+                        nw_lng: sw_lng,
+                        se_lat: sw_lat,
+                        se_lng: ne_lng,
+                    },
+                    quadrants,
+                    total_visitors,
+                    trash_alert_quadrants,
+                };
+            }
+
+            function updateStaffPlanningData() {
+                // Use the current map data instead of making an API call
+                if (!data || data.length === 0) {
+                    console.warn('No map data available for staffing calculations');
+                    return;
+                }
+
+                try {
+                    const staffingData = calculateQuadrantDataFromMapData(data);
+
+                    if (!staffingData) {
+                        console.warn('Could not calculate quadrant data');
+                        return;
+                    }
+
+                    // Skip old auto-redistribution when using new hourly optimization
+                    if (document.getElementById('optimizeStaffingCheckbox').checked) {
+                        console.log('Using new hourly optimization - old auto-redistribution disabled');
+                        // Trash markers will be updated by the hourly redistribution function
+                    } else {
+                        // Update trash markers based on current staffing ratios (manual mode)
+                        updateTrashMarkers();
+                    }
+
+                    // Update staff planning UI and store data for future use
+                    updateStaffPlanningUI(staffingData);
+                    lastStaffingData = staffingData;
+                } catch (error) {
+                    console.error('Error calculating staff planning data:', error);
+                }
+            }
+
+            function autoRedistributeStaffForTrashPrevention(staffingData) {
+                if (!staffingData || !staffingData.quadrants) {
+                    return;
+                }
+
+                console.log('🔄 Auto-redistributing staff to prevent trash alerts...');
+
+                // Get total available staff from optimized allocation
+                const totalAvailableStaff = Object.values(quadrantStaff).reduce((sum, staff) => sum + staff, 0);
+
+                // Sort quadrants by visitor count (least populous first)
+                const quadrantEntries = Object.entries(staffingData.quadrants)
+                    .map(([quadrant, data]) => ({
+                        quadrant,
+                        visitors: data.visitors,
+                        currentStaff: quadrantStaff[quadrant.toLowerCase()] || 5,
+                    }))
+                    .sort((a, b) => a.visitors - b.visitors); // Least populous first
+
+                console.log(
+                    'Quadrant order (least to most populous):',
+                    quadrantEntries.map((q) => `${q.quadrant}: ${q.visitors} visitors`)
+                );
+
+                let remainingStaff = totalAvailableStaff;
+                let adjustmentsMade = false;
+
+                // Process quadrants from least to most populous
+                for (const entry of quadrantEntries) {
+                    const { quadrant, visitors, currentStaff } = entry;
+                    const quadrantKey = quadrant.toLowerCase();
+
+                    if (visitors === 0) continue; // Skip empty quadrants
+
+                    // Calculate current ratio
+                    const currentRatio = visitors / currentStaff;
+
+                    // If ratio > 70, we need to add staff
+                    if (currentRatio > 70) {
+                        // Calculate minimum staff needed to get ratio <= 70
+                        const minStaffNeeded = Math.ceil(visitors / 70);
+
+                        // Don't exceed what we can allocate
+                        const targetStaff = Math.min(minStaffNeeded, remainingStaff);
+
+                        if (targetStaff > currentStaff) {
+                            const staffAdded = targetStaff - currentStaff;
+                            remainingStaff -= staffAdded;
+
+                            // Update quadrant staff
+                            quadrantStaff[quadrantKey] = targetStaff;
+
+                            // Update slider value
+                            const slider = document.getElementById(`quadrant-${quadrantKey}-staff-slider`);
+                            if (slider) {
+                                slider.value = targetStaff;
+                            }
+
+                            adjustmentsMade = true;
+                            const newRatio = visitors / targetStaff;
+
+                            console.log(
+                                `📈 ${quadrant}: Added ${staffAdded} staff (${currentStaff} → ${targetStaff}), ratio: ${currentRatio.toFixed(
+                                    1
+                                )} → ${newRatio.toFixed(1)}`
+                            );
+                        }
+                    }
+                }
+
+                // If we still have remaining staff after fixing critical ratios, distribute to other quadrants
+                if (remainingStaff > 0) {
+                    console.log(`📊 ${remainingStaff} staff remaining, optimizing remaining quadrants...`);
+
+                    // Sort remaining quadrants by current ratio (highest ratio = most needy)
+                    const remainingQuadrants = quadrantEntries
+                        .filter((entry) => {
+                            const visitors = entry.visitors;
+                            const currentStaff = quadrantStaff[entry.quadrant.toLowerCase()] || 5;
+                            const ratio = visitors / currentStaff;
+                            return visitors > 0 && ratio > 35; // Only optimize if ratio > 35
+                        })
+                        .sort((a, b) => {
+                            const ratioA = a.visitors / (quadrantStaff[a.quadrant.toLowerCase()] || 5);
+                            const ratioB = b.visitors / (quadrantStaff[b.quadrant.toLowerCase()] || 5);
+                            return ratioB - ratioA; // Highest ratio first
+                        });
+
+                    for (const entry of remainingQuadrants) {
+                        if (remainingStaff <= 0) break;
+
+                        const { quadrant, visitors } = entry;
+                        const quadrantKey = quadrant.toLowerCase();
+                        const currentStaff = quadrantStaff[quadrantKey] || 5;
+                        const currentRatio = visitors / currentStaff;
+
+                        // Try to improve ratio towards 35-50 range
+                        const targetRatio = 45;
+                        const idealStaff = Math.ceil(visitors / targetRatio);
+
+                        if (idealStaff > currentStaff) {
+                            const staffToAdd = Math.min(idealStaff - currentStaff, remainingStaff);
+                            const newStaff = currentStaff + staffToAdd;
+                            const newRatio = visitors / newStaff;
+
+                            quadrantStaff[quadrantKey] = newStaff;
+                            remainingStaff -= staffToAdd;
+
+                            // Update slider
+                            const slider = document.getElementById(`quadrant-${quadrantKey}-staff-slider`);
+                            if (slider) {
+                                slider.value = newStaff;
+                            }
+
+                            adjustmentsMade = true;
+                            console.log(
+                                `⚖️ ${quadrant}: Optimized staffing (${currentStaff} → ${newStaff}), ratio: ${currentRatio.toFixed(
+                                    1
+                                )} → ${newRatio.toFixed(1)}`
+                            );
+                        }
+                    }
+                }
+
+                if (adjustmentsMade) {
+                    console.log('✅ Auto-redistribution complete. Trash alerts should be prevented.');
+                } else {
+                    console.log('ℹ️ No adjustments needed - all ratios within acceptable range.');
+                }
+
+                console.log('Final staff allocation:', quadrantStaff);
+            }
+
+            // Staff planning data is now calculated from heatmap data
+            // No separate prefetching needed
+
+            // Function to update staff planning UI
+            function updateStaffPlanningUI(staffingData) {
+                // If no staffing data provided, use last calculated staffing data
+                if (!staffingData) {
+                    staffingData = lastStaffingData;
+                }
+
+                // If still no staffing data and we have map data, calculate it
+                if (!staffingData && data && data.length > 0) {
+                    const calculatedData = calculateQuadrantDataFromMapData(data);
+                    if (calculatedData) {
+                        staffingData = calculatedData;
+                        lastStaffingData = calculatedData; // Store for future use
+                    }
+                }
+
+                // Use staffingData for the rest of the function
+                const data = staffingData;
+
+                // Update quadrant stats in the staff planning section
+                const quadrants = ['NW', 'NE', 'SW', 'SE'];
+                let totalCalculatedVisitors = 0;
+
+                quadrants.forEach((quadrant) => {
+                    const quadData =
+                        data && data.quadrants && data.quadrants[quadrant] ? data.quadrants[quadrant] : { visitors: 0 };
+                    const visitors = quadData.visitors;
+
+                    // Calculate staff count and ratio using quadrant-specific staff
+                    const quadrantKey = quadrant.toLowerCase();
+                    const totalStaff = quadrantStaff[quadrantKey] || 5;
+                    const staffToVisitorRatio = totalStaff > 0 && visitors > 0 ? totalStaff / visitors : 0;
+                    const visitorToStaffRatio = totalStaff > 0 && visitors > 0 ? visitors / totalStaff : 0;
+
+                    // Update visitor count elements
+                    const visitorElement = document.getElementById(`quadrant-${quadrant.toLowerCase()}-visitors`);
+                    if (visitorElement) {
+                        visitorElement.textContent = visitors.toLocaleString();
+                    }
+
+                    // Update staff count display
+
+                    // Update ratio display - actual ratio with 2 decimal places
+                    const ratioElement = document.getElementById(`quadrant-${quadrant.toLowerCase()}-ratio`);
+                    if (ratioElement) {
+                        if (totalStaff > 0 && visitors > 0) {
+                            const actualRatio = visitors / totalStaff;
+                            ratioElement.textContent = actualRatio.toFixed(2);
+                        } else if (totalStaff > 0) {
+                            ratioElement.textContent = '0.00';
+                        } else {
+                            ratioElement.textContent = '0.00';
+                        }
+                    }
+
+                    // Update staff count display (bold number)
+                    const staffCountElement = document.getElementById(`quadrant-${quadrant.toLowerCase()}-staff-count`);
+                    if (staffCountElement) {
+                        staffCountElement.textContent = totalStaff;
+                    }
+
+                    // Accumulate total visitors for verification
+                    totalCalculatedVisitors += visitors;
+
+                    // Debug logging for each quadrant
+                    const actualRatio = totalStaff > 0 && visitors > 0 ? (visitors / totalStaff).toFixed(2) : '0.00';
+                    console.log(`${quadrant} Quadrant: ${visitors} visitors, ${totalStaff} staff, ratio: ${actualRatio}`);
+                });
+
+                // Debug logging for total verification
+                console.log(`UI Total calculated visitors: ${totalCalculatedVisitors}`);
+                if (data && data.total_visitors) {
+                    console.log(`Backend total visitors: ${data.total_visitors}`);
+                    console.log(`Difference: ${totalCalculatedVisitors - data.total_visitors}`);
+                }
+
+                // Update hourly and daily staffing costs
+                const totalElement = document.getElementById('total-staffing-costs');
+                const dailyElement = document.getElementById('daily-staffing-costs');
+
+                if (totalElement || dailyElement) {
+                    // Calculate costs based on current staffing levels
+                    const totalRideStaff = rideStaffPerRide;
+                    const totalRestaurantStaff = restaurantStaffPerRestaurant;
+                    const totalSanitationStaff = Object.values(quadrantStaff).reduce((sum, staff) => sum + staff, 0);
+
+                    const rideCosts = totalRideStaff * 24;
+                    const restaurantCosts = totalRestaurantStaff * 25;
+                    const sanitationCosts = totalSanitationStaff * 22.5;
+
+                    const totalHourlyCosts = rideCosts + restaurantCosts + sanitationCosts;
+                    const totalDailyCosts = totalHourlyCosts * 16; // 16 hours per day
+
+                    if (totalElement) {
+                        totalElement.textContent = `$${totalHourlyCosts.toFixed(2)}`;
+                    }
+                    if (dailyElement) {
+                        dailyElement.textContent = `$${totalDailyCosts.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                        })}`;
+                    }
+                }
+            }
+
+            // Function to update financial data
+            async function updateFinancialData() {
+                const selectedDate = document.getElementById('datePicker').value;
+                const totalMinutes = parseInt(document.getElementById('timeSlider').value);
+                const hours = Math.floor(totalMinutes / 60);
+                const minutes = totalMinutes % 60;
+                const time = formatTimeForAPI(hours, minutes);
+                const parkId = currentPark ? currentPark.park_id : 'DL';
+                const avgSpend = parseFloat(document.getElementById('avgSpendSlider').value);
+
+                try {
+                    const response = await fetch(
+                        `/api/financials?date=${selectedDate}&time=${time}&park_id=${parkId}&avg_spend_per_visit=${avgSpend}`
+                    );
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const data = await response.json();
+
+                    // Update financial stats
+                    document.getElementById('ticketRevenue').textContent = `$${(data.total_ticket_revenue || 0).toLocaleString(
+                        'en-US',
+                        { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                    )}`;
+                    document.getElementById('parkVisitors').textContent = (data.total_park_visitors || 0).toLocaleString();
+                    // Format restaurant revenue with same formatting as ticket revenue
+                    document.getElementById('restaurantRevenue').textContent = `$${(
+                        data.total_restaurant_revenue || 0
+                    ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    document.getElementById('weatherRevenue').textContent = `$${(data.weather_driven_revenue || 0).toLocaleString(
+                        'en-US',
+                        { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                    )}`;
+                    document.getElementById('restaurantVisitors').textContent = (
+                        data.total_restaurant_visitors || 0
+                    ).toLocaleString();
+                    document.getElementById('weatherReroutedVisitors').textContent = (
+                        data.weather_rerouted_visitors || 0
+                    ).toLocaleString();
+                    document.getElementById('weatherRevenuePercentage').textContent = `${data.weather_revenue_percentage || 0}%`;
+                    document.getElementById('totalRestaurantVisits').textContent = (
+                        data.total_restaurant_visits || 0
+                    ).toLocaleString();
+                } catch (error) {
+                    console.error('Error fetching financial data:', error);
+                }
+            }
+
+            // Clean up old cache entries periodically
+            setInterval(() => {
+                const now = Date.now();
+                const maxCacheAge = 30 * 60 * 1000; // 30 minutes
+
+                Object.keys(heatmapCache).forEach((key) => {
+                    if (now - heatmapCache[key].timestamp > maxCacheAge) {
+                        delete heatmapCache[key];
+                    }
+                });
+            }, 5 * 60 * 1000); // Run every 5 minutes
+        </script>
+        <script
+            async
+            defer
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB3IdOW6NH3DUOFHxoDXpLQMRAcg0OOvKo&callback=initMap&libraries=visualization"
+        ></script>
+    </body>
+</html>

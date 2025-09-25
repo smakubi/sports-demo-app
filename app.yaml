@@ -1,0 +1,10 @@
+command: ['python', 'app.py']
+env:
+    - name: 'DATABRICKS_SQL_WAREHOUSE'
+      valueFrom: 'sql_warehouse'
+    - name: 'DATABRICKS_CATALOG'
+      value: 'sports_demo'
+    - name: 'DATABRICKS_SCHEMA'
+      value: 'sp_demo'
+    - name: 'GENIE_SPACE_ID'
+      value: '01f067811016104dadb6c65186e8fa22'
